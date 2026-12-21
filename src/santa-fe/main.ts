@@ -14,7 +14,8 @@ import type { AquiferFile, ContoursFile, FlowKey, Flows, GaugeConfig, LakesFile,
 import { Viewport, startLoop } from "../shared/viewport";
 import { blend, colorize, contour, decodeGrid, type ContourLine } from "./aquifer";
 import { SINKS, SPRINGS, TOWNS, TRACES, UNDERGROUND_TEXT, VIEWS, type Reach } from "./content";
-import { reachGains, reachInfo, springShare, type ReachInfo } from "./flow";
+import { reachGains, reachInfo, type ReachInfo } from "./flow";
+import { fortWhiteNote, lede, riseNote } from "./story";
 
 /** Suwannee particles are thinned to this fraction so the big river doesn't drown out the Santa Fe. */
 const SUWK = 0.5;
@@ -166,7 +167,11 @@ async function main() {
   let sources: Source[] = [];
   let reaches: Partial<Record<Reach, ReachInfo>> = {};
 
+  /** The readings on the map: current ones, or a historic year's. */
+  let shown: Flows = current;
+
   function setFlows(f: Flows, est: FlowKey[]) {
+    shown = f;
     for (const g of gauges) {
       g.cfs = f[g.key];
       g.est = est.includes(g.key);
@@ -509,7 +514,7 @@ async function main() {
     const meta = showingNow ? liveMeta.get(g.key) : undefined;
     let body = `${fmtCfs(g.cfs)} cubic feet per second${meta ? `, ${timeFmt(meta.time)}` : ""}.`;
     if (meta?.stale) body += " This gauge hasn't reported recently, so treat it as old.";
-    if (g.key === "R") body += " The river reappears here after running underground, carrying more water than went in at O'Leno.";
+    if (g.key === "R") body += ` ${riseNote(shown)}`;
     card.show({ title: g.short.includes("@") || g.spring ? g.short : `Santa Fe at ${g.short}`, kind, body });
   }
 
@@ -558,9 +563,7 @@ async function main() {
 
   const snapLabel = new Date(snapshot.time).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
   function renderCopy(state: "checking" | "live" | "snapshot") {
-    const w = G("W").cfs ?? 0;
-    const h = G("H").cfs ?? 0;
-    document.getElementById("lede")!.innerHTML = `The river carries <b>${fmtCfs(w)} cfs</b> past Worthington Springs and <b>${fmtCfs(h)} cfs</b> near Hildreth, about ${Math.round(h / w)} times as much. Most of that rises from springs. Tap anything on the map.`;
+    document.getElementById("lede")!.innerHTML = lede(current);
     const contours = `Groundwater contours from FGS, ${aq.now.grid}.`;
     document.getElementById("status")!.textContent =
       state === "live" ? `Live USGS readings, updated ${timeFmt(liveTime!)}. Units are cubic feet per second (cfs). ${contours}`
@@ -666,7 +669,7 @@ async function main() {
       ? `${liveTime ? "Live river readings" : `River readings from ${snapLabel}`} over the latest published aquifer map, from ${aq.now.grid}. `
       : st.typical ? "USGS's reconstruction of the aquifer before large-scale pumping. No gauges existed then, so the river shows a typical May: the median of every May on record. "
       : "";
-    s += `Worthington Springs: <b>${fmtCfs(f.W)} cfs</b>. Fort White: <b>${fmtCfs(f.F)} cfs</b>, with about <b>${Math.round(springShare(f) * 100)}%</b> of it entering below O'Leno, mostly through springs.`;
+    s += `Worthington Springs: <b>${fmtCfs(f.W)} cfs</b>. ${fortWhiteNote(f)}`;
     if ((f.W ?? 0) < 5) s += " The upper river nearly stopped; the springs kept the lower Santa Fe running.";
     document.getElementById("aqRead")!.innerHTML = s;
   }
