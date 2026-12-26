@@ -26,6 +26,8 @@ export interface Whereabouts {
   miles: number;
   /** Heard from within SURE_DAYS. */
   sure: boolean;
+  /** Days between the positions on either side of now. */
+  quiet: number;
   /** 0 to 1: fades in and out at the track's ends. */
   fade: number;
 }
@@ -92,9 +94,23 @@ export function whereIs(a: Animal, doy: number): Whereabouts | null {
     lon: mix(a.lon),
     lat: mix(a.lat),
     miles: mix(a.far),
+    quiet: (a.fixDays.find((q) => q >= into) ?? a.days) - (a.fixDays.filter((q) => q <= into).pop() ?? 0),
     sure: a.fixDays.some((q) => Math.abs(q - into) <= SURE_DAYS),
     fade: Math.min(1, (into + 0.4) / 2, (a.days - into + 0.4) / 2),
   };
+}
+
+/** What to call each animal nobody has named: the end of its tag number, as long as it takes to tell it from its own kind. */
+export function tagEnds(all: { kind: AnimalKind; id: string }[]): Map<string, string> {
+  // A marlin's number starts with its year and ends in zeros.
+  const digits = (a: { kind: AnimalKind; id: string }) => (a.kind === "marlin" ? a.id.slice(0, 4) : a.id).replace(/\D/g, "");
+  return new Map(all.map((a) => {
+    const mine = digits(a);
+    const others = all.filter((b) => b !== a && b.kind === a.kind).map(digits);
+    let n = 2;
+    while (n < mine.length && others.some((o) => o.slice(-n) === mine.slice(-n))) n++;
+    return [a.id, mine.slice(-n)];
+  }));
 }
 
 /** The real date `into` days along a track. */

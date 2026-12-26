@@ -64,6 +64,7 @@ const PLACES: Place[] = [
   ["Prince Edward Island, Canada", -62.6, 46.45],
   ["the Magdalen Islands, Canada", -61.75, 47.45],
   ["Newfoundland, Canada", -59.3, 47.7],
+  ["St. John’s, Newfoundland", -52.7, 47.57],
   ["Anticosti Island, Canada", -62.2, 49.2],
   ["Sable Island, Canada", -59.9, 43.95],
   ["Bimini in the Bahamas", -79.27, 25.73],

@@ -67,6 +67,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .crew button.away { opacity: .55 }
 .crew canvas { display: block; width: 66px; height: 38px; margin: 0 auto 1px }
 .crew span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* The animals: two rows on phones, a wall of them on wide screens. */
+.crew.many { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: 104px; position: relative }
+.crew.many button { width: 100%; max-width: none; min-width: 0; padding: 4px 6px 7px }
 .crew small { display: block; font-size: 13px; font-weight: 400; opacity: .8 }
 
 .big { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--spring); color: var(--on-glow); font-weight: 600; font-size: 17px }
@@ -106,6 +109,9 @@ dialog a.go small { display: block; font-weight: 400; font-size: 15.5px; color: 
   #title { padding: 8px 26px }
   #panel { margin: 0; flex: 1; min-height: 0; max-height: none }
   #body { padding: 18px 26px 20px }
+  #body:has(.many) { display: flex; flex-direction: column }
+  #body:has(.many) > * { flex: none }
+  .crew.many { order: 1; grid-auto-flow: row; grid-template: none; grid-template-columns: repeat(3, 1fr); margin: 10px 0 0; padding: 0; overflow: visible }
   h1 { font-size: 28.5px }
   h2 { font-size: 26px }
   #body:has(.crew) { display: flex; flex-direction: column }

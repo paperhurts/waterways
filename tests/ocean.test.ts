@@ -3,7 +3,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { decodeAnimal, isShark, whereIs } from "../src/ocean/animals";
+import { decodeAnimal, isShark, tagEnds, whereIs } from "../src/ocean/animals";
 import { decodeField, fastest, sample } from "../src/ocean/currents";
 import { decodeTides, height } from "../src/ocean/tides";
 import { ANIMAL_KINDS, type AnimalsFile, type CoastFile, type CurrentsFile, type TideStation, type TidesFile } from "../src/shared/types";
@@ -76,8 +76,18 @@ describe("animals", () => {
       expect(a.days, a.id).toBeLessThan(365);
       const d = decodeAnimal(a);
       expect(d.day.every((x, i) => !i || x >= d.day[i - 1]), a.id).toBe(true);
-      expect(d.lon.every((x) => x > field.lon0 && x < field.lonE) && d.lat.every((y) => y > field.lat0 && y < field.latE), a.id).toBe(true);
+      // Two great whites swam off past Newfoundland, beyond the map's east and north edges.
+      const far = a.id === "23P2361" || a.id === "24P2551";
+      expect(d.lon.every((x) => x > field.lon0 && x < (far ? -40 : field.lonE)) && d.lat.every((y) => y > field.lat0 && y < (far ? 52 : field.latE)), a.id).toBe(true);
     }
+  });
+
+  it("has every great white in Canada's files, and tells all the animals apart by name", () => {
+    const whites = animals.filter((a) => a.kind === "white");
+    expect(whites.length).toBeGreaterThanOrEqual(31);
+    expect(whites.filter((a) => a.nick).map((a) => a.nick)).toEqual(expect.arrayContaining(["Dustin", "Gaston", "Lucas", "Ayden", "Claudine", "Eve"]));
+    const ends = tagEnds(animals);
+    expect(new Set(animals.map((a) => `${a.kind} ${ends.get(a.id)}`)).size).toBe(animals.length);
   });
 
   it("always has a shark to track", () => {

@@ -36,7 +36,7 @@ export const howWeKnowHtml = (stations: number, tidesEnd: string, currentsDay: s
 <p>“See where it might go” lets one day’s currents run for up to 180 days. The real sea changes every day: think of it as a fair guess for the first week or two, and a story after that.</p>
 <p>Your notes stay in this browser. Nobody else can read them, and clearing the browser’s data clears them. Safari also clears a site you haven’t opened in seven days of using it.</p>
 <h3>Sharks and other animals</h3>
-<p>Every animal here is real. We took the best year of each one’s tag and lined it up with the calendar. So the date is true but the years are mixed: these animals never all swam together. A faded animal hadn’t been heard from in more than three days. Great white tags can’t see a map: they record sunrise, sunset, and water temperature, and scientists work out the place from that, so a spot can be off by 100 miles. A dotted line is our guess at its path.</p>
+<p>Every animal here is real. We took the best year of each one’s tag and lined it up with the calendar. So the date is true but the years are mixed: these animals never all swam together. A faded animal hadn’t been heard from in more than three days. All 31 great whites in Canada’s files are here, and most were tagged up there. Not every one came to Florida, and two swam past the edge of our map. Great white tags can’t see a map: they record sunrise, sunset, and water temperature, and scientists work out the place from that, so a spot can be off by 100 miles. A dotted line is our guess at its path.</p>
 <ul>
 <li>Great white sharks: W. Joyce and H. Bowlby, ${link("https://open.canada.ca/data/en/dataset/d6944567-65f1-429d-8055-1102354967aa", "Fisheries and Oceans Canada")}. Contains information licensed under the ${link("https://open.canada.ca/en/open-government-licence-canada", "Open Government Licence – Canada")}.</li>
 <li>Bull and blacktip sharks: M. Ogburn, Smithsonian Environmental Research Center. Spinner shark: R. Aguilar. Cownose rays: Smithsonian Environmental Research Center. Shared through the Ocean Tracking Network and ${link("https://obis.org", "OBIS")}, CC BY 4.0.</li>
@@ -45,6 +45,6 @@ export const howWeKnowHtml = (stations: number, tidesEnd: string, currentsDay: s
 <li>Rescued turtles: N. Robinson, 2020, ${link("https://doi.org/10.82144/4517674b", "OBIS-SEAMAP")}. CC BY-NC 4.0, for noncommercial use.</li>
 <li>Blue marlin: Block Lab, Stanford, through the U.S. ${link("https://atn.ioos.us", "Animal Telemetry Network")}.</li>
 </ul>
-<p>We turned the tracks into one spot a day, dropped impossible jumps, and bent guessed paths around land. If one looks like it’s on land, it may be a manatee up a river or spring too small to draw here, or a satellite tag that missed by a few miles.</p>
+<p>We turned the tracks into one spot a day, dropped impossible jumps, and bent guessed paths around land. Great white spots wobble from day to day, so their miles follow a smoothed path. If one looks like it’s on land, it may be a manatee up a river or spring too small to draw here, or a tag that missed by a few miles.</p>
 <h3>Coastline</h3>
 <p>U.S. Census Bureau and Natural Earth, public domain. From Brevard to Palm Beach County we drew in the rivers and lagoons too.</p>`;
