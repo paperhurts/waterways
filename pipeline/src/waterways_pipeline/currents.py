@@ -3,8 +3,8 @@ AOML's near real time geostrophic currents and dynamic height, a 0.2° daily gri
 
 Altimeters measure how high the sea stands, and water flows around its hills and hollows,
 so the currents are worked out from the height. That misses what wind and tide add, and the
-grid has no values close to shore. AOML publishes each day a few days late, and the currents
-later than the height, so the height is asked for on the currents' day.
+grid has no values close to shore. The two datasets don't always reach the same day, so the
+height is asked for on the currents' day.
 
 The browser can't read NOAA's ERDDAP servers (no CORS), so each deploy refreshes
 ocean/currents.json in the build. A server that's down or a grid that looks wrong raises,
