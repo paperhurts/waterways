@@ -55,6 +55,13 @@ export function riseNote(f: Flows): string {
   return `${back}. It usually carries more water than went in at O'Leno, but not now: O'Leno reads ${fmtCfs(f.O)} cfs.`;
 }
 
+/** What Fanning Springs' card says. It's gauged itself, and a high Suwannee can run back into it (a negative reading). */
+export function fanningNote(f: Flows): string {
+  if (f.Fn == null) return "USGS measures this spring directly, but there's no reading for it here, so there's no telling whether it's flowing.";
+  if (f.Fn < 0) return `<b>Running backward.</b> The Suwannee is high enough to push river water down into the spring, about ${fmtCfs(-f.Fn)} cfs of it. USGS measures this directly.`;
+  return `${fmtCfs(f.Fn)} cfs, measured directly by USGS.`;
+}
+
 /** The aquifer panel's line about Fort White, for any step on the slider. */
 export function fortWhiteNote(f: Flows): string {
   if (f.F == null) return "Fort White has no reading.";

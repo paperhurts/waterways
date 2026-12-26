@@ -15,7 +15,7 @@ import { Viewport, startLoop } from "../shared/viewport";
 import { blend, colorize, contour, decodeGrid, type ContourLine } from "./aquifer";
 import { SINKS, SPRINGS, TOWNS, TRACES, UNDERGROUND_TEXT, VIEWS, type Reach } from "./content";
 import { reachGains, reachInfo, type ReachInfo } from "./flow";
-import { fortWhiteNote, lede, riseNote } from "./story";
+import { fanningNote, fortWhiteNote, lede, riseNote } from "./story";
 
 /** Suwannee particles are thinned to this fraction so the big river doesn't drown out the Santa Fe. */
 const SUWK = 0.5;
@@ -190,7 +190,7 @@ async function main() {
       { kind: "head", r: SF, d: ug1, cfs: Math.max(0, v("R") - v("O")), col: "s", acc: 0 },
     ];
     for (const sp of springs) {
-      sp.cfs = sp.reach === "fan" ? v("Fn") : gain[sp.reach] / (springCounts[sp.reach] ?? 1);
+      sp.cfs = gain[sp.reach] / (springCounts[sp.reach] ?? 1);
       s.push({ kind: "spring", sp, cfs: sp.reach === "fan" ? sp.cfs * SUWK : sp.cfs, acc: 0 });
     }
     s.push({ kind: "head", r: SUW, d: 0, cfs: v("B") * SUWK, col: "t", dim: true, acc: 0 });
@@ -366,7 +366,7 @@ async function main() {
       c.stroke();
       c.font = "600 12px 'Barlow Semi Condensed',sans-serif";
       c.fillStyle = isStale(g) ? C.muted : C.ink;
-      c.fillText(`${fmtCfs(g.cfs)} cfs${g.est ? " est." : ""}${g.spring ? " (spring)" : ""}`, x + 8, y + (g.spring ? 16 : -6));
+      c.fillText(`${fmtCfs(g.cfs)} cfs${g.est ? " est." : ""}${g.spring ? (g.cfs < 0 ? " (into the spring)" : " (spring)") : ""}`, x + 8, y + (g.spring ? 16 : -6));
     }
   }
 
@@ -473,7 +473,22 @@ async function main() {
     const now = performance.now() / 1000;
     const zs = Math.min(1, sc / 3000);
     // Boils sized by each spring's share of its reach's gain.
-    for (const s of springs) drawBoil(c, X(s.xy[0]), Y(s.xy[1]), 1.6 + Math.sqrt(s.cfs || 1) * 0.3 * zs, s.phase, now, C.s);
+    for (const s of springs) {
+      const size = (cfs: number) => 1.6 + Math.sqrt(cfs || 1) * 0.3 * zs;
+      const x = X(s.xy[0]);
+      const y = Y(s.xy[1]);
+      const fan = s.reach === "fan" ? shown.Fn : 1;
+      if (fan == null) {
+        // Its gauge has no reading, so nothing says it's flowing: a still ring.
+        c.globalAlpha = 0.8;
+        c.strokeStyle = C.s;
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.arc(x, y, 3, 0, 7);
+        c.stroke();
+      } else if (fan < 0) drawBoil(c, x, y, Math.max(4, size(-fan)), s.phase, now, C.t, true);
+      else drawBoil(c, x, y, size(s.cfs), s.phase, now, C.s);
+    }
     c.globalAlpha = 1;
   }
 
@@ -508,11 +523,11 @@ async function main() {
   function showGauge(g: Gauge) {
     const kind = `USGS gauge ${g.id}`;
     if (g.cfs == null) {
-      card.show({ title: g.short, kind, body: "No daily record for this year at this gauge." });
+      card.show({ title: g.short, kind, body: g.spring ? fanningNote(shown) : showingNow ? "No recent reading at this gauge." : "No daily record for this year at this gauge." });
       return;
     }
     const meta = showingNow ? liveMeta.get(g.key) : undefined;
-    let body = `${fmtCfs(g.cfs)} cubic feet per second${meta ? `, ${timeFmt(meta.time)}` : ""}.`;
+    let body = g.cfs < 0 ? `${fanningNote(shown)}${meta ? ` Read ${timeFmt(meta.time)}.` : ""}` : `${fmtCfs(g.cfs)} cubic feet per second${meta ? `, ${timeFmt(meta.time)}` : ""}.`;
     if (meta?.stale) body += " This gauge hasn't reported recently, so treat it as old.";
     if (g.key === "R") body += ` ${riseNote(shown)}`;
     card.show({ title: g.short.includes("@") || g.spring ? g.short : `Santa Fe at ${g.short}`, kind, body });
@@ -522,7 +537,7 @@ async function main() {
     const id = journal?.nearestSpring(s.lon, s.lat)?.[0];
     const log = journal && id ? ` ${journalCardHtml(journal, id)}` : "";
     if (s.reach === "fan") {
-      card.show({ title: s.name, kind: "Gauged spring on the Suwannee", body: `${fmtCfs(G("Fn").cfs)} cfs, measured directly by USGS.${log}` });
+      card.show({ title: s.name, kind: "Gauged spring on the Suwannee", body: `${fanningNote(shown)}${log}` });
       return;
     }
     const ri = reaches[s.reach]!;
@@ -769,7 +784,8 @@ async function main() {
 
   // ---------- live readings ----------
   async function tryLive() {
-    const readings = await fetchLatest(gauges.map((g) => g.id));
+    const signed = new Set(gauges.filter((g) => g.signed).map((g) => g.id));
+    const readings = await fetchLatest(gauges.map((g) => g.id), signed);
     let latest: Date | null = null;
     for (const g of gauges) {
       const r = readings.get(g.id);

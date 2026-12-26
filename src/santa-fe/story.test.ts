@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Flows } from "../shared/types";
-import { condition, fortWhiteNote, lede, riseNote, timesAsMuch } from "./story";
+import { condition, fanningNote, fortWhiteNote, lede, riseNote, timesAsMuch } from "./story";
 
 // Real readings from USGS on four kinds of day.
 const rest = { B: 2680, Bl: 3620, Wx: 5950, Fn: 71.8 };
@@ -53,6 +53,13 @@ describe("lede", () => {
 });
 
 describe("notes", () => {
+  it("says when the Suwannee runs back into Fanning Springs", () => {
+    expect(fanningNote(dry)).toBe("72 cfs, measured directly by USGS.");
+    expect(fanningNote({ ...high, Fn: -25.2 })).toContain("Running backward");
+    expect(fanningNote({ ...high, Fn: -25.2 })).toContain("about 25 cfs");
+    expect(fanningNote({ ...high, Fn: null })).toContain("no reading");
+  });
+
   it("compares River Rise with O'Leno either way", () => {
     expect(riseNote(dry)).toContain("carrying more water than went in");
     expect(riseNote(high)).toContain("but not now");

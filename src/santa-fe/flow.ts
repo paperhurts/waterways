@@ -11,6 +11,8 @@ const v = (f: Flows, k: keyof Flows) => f[k] ?? 0;
  * Water gained along each spring reach (cfs). Gains can't go negative: a
  * losing reach shows as zero rather than as springs running backward.
  * Hildreth's gain excludes the Ichetucknee, which enters between it and Fort White.
+ * Fanning is gauged itself, and reads negative when a high Suwannee runs back into it:
+ * then it adds nothing (its map mark and card say so; see story.fanningNote).
  */
 export function reachGains(f: Flows): Record<Reach, number> {
   return {
@@ -18,7 +20,7 @@ export function reachGains(f: Flows): Record<Reach, number> {
     rFW: Math.max(0, v(f, "F") - v(f, "U")),
     rH: Math.max(0, v(f, "H") - v(f, "F") - v(f, "I")),
     ich: v(f, "I"),
-    fan: v(f, "Fn"),
+    fan: Math.max(0, v(f, "Fn")),
   };
 }
 
