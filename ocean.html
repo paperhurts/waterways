@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05202c">
+<title>Florida breathes salt water</title>
+<meta name="description" content="The sea around Florida: follow real tagged sharks on this day of the year, drop a message in a bottle and come back to see where the currents took it, and watch the tide rise and fall along the coast.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Florida breathes salt water">
+<meta property="og:description" content="The sea around Florida: follow real tagged sharks on this day of the year, drop a message in a bottle and come back to see where the currents took it, and watch the tide rise and fall along the coast.">
+<meta property="og:url" content="https://waterways.paperhurts.dev/ocean.html">
+<meta property="og:image" content="https://waterways.paperhurts.dev/github-social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="/src/ocean/main.ts"></script>
+</head>
+<body>
+<div id="bar">
+  <!-- site-nav -->
+</div>
+<main id="app">
+  <div id="map" role="img" aria-label="Map of the sea around Florida, with its currents moving">
+    <canvas id="sea"></canvas><canvas id="flow"></canvas><canvas id="land"></canvas><canvas id="names"></canvas><canvas id="life"></canvas>
+  </div>
+  <div id="title">
+    <div class="top">
+      <button id="pause" type="button">Pause</button>
+      <button id="home" type="button" hidden>Back to Florida</button>
+      <button id="about" type="button">How we know</button>
+    </div>
+    <h1>Florida <em>breathes salt water</em></h1>
+  </div>
+  <section id="panel" aria-label="What to look at">
+    <div role="tablist">
+      <button role="tab" id="tab-tides" aria-controls="body" type="button">Tides</button>
+      <button role="tab" id="tab-bottles" aria-controls="body" type="button">Bottles</button>
+      <button role="tab" id="tab-sharks" aria-controls="body" type="button">Sharks</button>
+      <button role="tab" id="tab-animals" aria-controls="body" type="button">Animals</button>
+    </div>
+    <div id="body" role="tabpanel" tabindex="-1"><h2>Filling the sea</h2><p>Loading tides, currents, and animals.</p></div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="in"></div></dialog>
+</body>
+</html>

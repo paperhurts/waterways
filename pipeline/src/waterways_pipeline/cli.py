@@ -5,14 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+from datetime import UTC, datetime
 from pathlib import Path
 
-from . import apalachicola, aquifer, crw, cwms, irl, kissimmee, lakeo, manatees, ocklawaha, panthers, parks, peace, stjohns, rain, rainbow, reefs, rivers, springs, statewide, stlucie, usgs
+from . import apalachicola, aquifer, crw, currents, cwms, irl, kissimmee, lakeo, manatees, ocklawaha, panthers, parks, peace, stjohns, rain, rainbow, reefs, rivers, springs, statewide, stlucie, tides, usgs
 from . import config as C
 from .config import OUT
 from .fetch import log
 
-DATASETS = ["springs", "rain", "rivers", "lakes", "aquifer", "rainbow", "st-lucie", "lake-o", "indian-river", "reefs", "kissimmee", "ocklawaha", "apalachicola", "peace", "stjohns", "panthers", "statewide", "parks", "snapshot"]
+DATASETS = ["springs", "rain", "rivers", "lakes", "aquifer", "rainbow", "st-lucie", "lake-o", "indian-river", "reefs", "kissimmee", "ocklawaha", "apalachicola", "peace", "stjohns", "panthers", "statewide", "parks", "currents", "tides", "snapshot"]
 
 
 def write(out: Path, name: str, data: dict, quiet: bool = False) -> None:
@@ -70,6 +71,14 @@ def run(dataset: str, out: Path, refresh: bool) -> None:
         write(out, "statewide.json", statewide.build(refresh))
     elif dataset == "parks":
         write(out, "parks.json", parks.build(refresh))
+    elif dataset == "currents":
+        # Always fresh, like the snapshot.
+        write(out / "ocean", "currents.json", currents.build())
+    elif dataset == "tides":
+        if refresh or tides.due(out / "ocean" / "tides.json", datetime.now(UTC).date()):
+            write(out / "ocean", "tides.json", tides.build(refresh))
+        else:
+            log("tides: the year on file still has months to run")
     elif dataset == "snapshot":
         # Always fresh: this is the point of the snapshot.
         snap = usgs.latest()
