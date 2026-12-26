@@ -886,10 +886,11 @@ describe("gauges and snapshot", () => {
       expect(snapshot.ppt[k]).toHaveProperty("bottom");
       for (const v of [snapshot.ppt[k].top, snapshot.ppt[k].bottom]) if (v != null) expect(v >= 0 && v <= 45).toBe(true);
     }
-    // Only the canals' structures can read below zero.
-    for (const k of [...FLOW_KEYS, ...RAINBOW_KEYS, "FEC" as const, ...IRL_KEYS.filter((k) => k !== "HAUL"), ...KISS_KEYS, ...OCK_KEYS, ...AP_KEYS, ...PEACE_KEYS, ...SJ_KEYS.filter((k) => k !== "SJBUF" && k !== "SJJAX")]) {
+    // Only gauges marked `signed` can read below zero. The deploy runs this on its fresh
+    // snapshot and publishes the checked-in one if it fails, so go by the flag, not a list.
+    for (const { key: k } of gauges.filter((g) => !g.signed)) {
       const v = snapshot.cfs[k];
-      if (v != null) expect(v).toBeGreaterThanOrEqual(0);
+      if (v != null) expect(v, k).toBeGreaterThanOrEqual(0);
     }
   });
 });
