@@ -2,6 +2,7 @@
 // the sinks and dye traces worth explaining, and place labels.
 
 import { bounds } from "../shared/geo";
+import type { Flows } from "../shared/types";
 
 /**
  * Reaches between gauges. A spring's flow is the gain measured across its
@@ -55,10 +56,25 @@ export const TOWNS: [string, number, number][] = [
   ["Gainesville", -82.325, 29.665], ["High Springs", -82.585, 29.815], ["Fort White", -82.713, 29.905], ["Alachua", -82.47, 29.752],
 ];
 
+/** What each step frames. */
 export const VIEWS = {
-  all: bounds(-82.98, 29.56, -82.3, 30.02),
-  springs: bounds(-82.78, 29.8, -82.55, 29.94),
-  gnv: bounds(-82.66, 29.58, -82.28, 29.95),
+  whole: bounds(-83.01, 29.57, -82.13, 30.07),
+  rain: bounds(-82.64, 29.79, -82.13, 30.06),
+  sink: bounds(-82.65, 29.745, -82.44, 29.95),
+  springs: bounds(-82.88, 29.8, -82.565, 30.0),
+  days: bounds(-82.95, 29.79, -82.38, 29.99),
+  end: bounds(-83.06, 29.53, -82.74, 30.0),
+  aquifer: bounds(-83.12, 29.4, -81.98, 30.12),
+  pour: bounds(-83.0, 29.52, -82.2, 30.06),
+  unknown: bounds(-82.62, 29.575, -82.24, 29.88),
+};
+
+/** The dry day the page compares with: USGS readings from about 9 PM on September 23, 2026, in the summer's drought. */
+export const DRY_DAY: { id: string; name: string; short: string; flows: Flows } = {
+  id: "2026-09-23",
+  name: "September 23",
+  short: "Sep 23",
+  flows: { W: 40.9, O: 87.9, R: 94.9, U: 110, F: 664, I: 216, H: 1140, B: 2680, Bl: 3620, Wx: 5950, Fn: 71.8 },
 };
 
 export const UNDERGROUND_TEXT =
