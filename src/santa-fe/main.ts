@@ -537,7 +537,9 @@ async function main() {
     }
     c.stroke();
     c.restore();
-    lab.put(x, y, 8, [{ text: "to the Gulf", font: NAME, h: 15 }], "#cfdde4", true);
+    // Water's italic, with space above, so it never reads as the end of a neighbor's name.
+    const gulf = "italic 400 16px 'Spectral',serif";
+    lab.put(x, y, 8, [{ text: "", font: gulf, h: 9 }, { text: "to the Gulf", font: gulf, h: 17 }], "#cfdde4", true);
   }
 
   function scaleBar(c: CanvasRenderingContext2D, right: number, y: number) {
