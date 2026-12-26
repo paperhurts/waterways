@@ -3,6 +3,7 @@
 Animated maps of Florida's rivers, springs, and sinks, from the north Florida springs belt to the St. Lucie: **[waterways.paperhurts.dev](https://waterways.paperhurts.dev/)**
 
 - **Where does the rain go?** (`rain.html`) shows every mapped creek in Florida, all 90,000 km of them from the Perdido to the Keys, colored by where its water ends up: the Gulf, the Atlantic, a sink into the aquifer, or nowhere at all. The bigger streams load with the page; as you zoom in, the smaller creeks and lakes fill in, tile by tile. Rain falls on every creek shown and flows downstream, faster on bigger rivers. Tap a creek to send a drop down its whole path to the sea. Creek cards link to the St. Lucie, Lake Okeechobee, Rainbow River, and Santa Fe maps when a creek's water passes through them. Tap a swallet to see where a creek goes underground and where it rises again. Spring boils are sized by FDEP magnitude. Zoom-to views cover the springs belt and the older map's areas (Gainesville's sinks, the Santa Fe, the St. Johns, the St. Lucie) and the rest of the state, from Pensacola to the Everglades and the Keys. Links from spring cards on other maps (`rain.html#lon,lat`) open zoomed in on that spring.
+- **Florida breathes salt water** (`ocean.html`) is the sea around the state, painted by its height, with the Gulf Stream and the Loop Current streaming through it at the speeds NOAA's satellites worked out that day. The shore glows wider as the tide comes in, from NOAA's predictions at 36 places. Seven real tagged sharks (and thirteen manatees, turtles, rays, and marlin) swim where they were on this day of the year they wore their tags; follow one through its year and count its miles. Write a note, drop it in a bottle, and it drifts in real time: open the page tomorrow to see how far it got. Bottles and the names you give animals stay in your browser. `ocean.html#sharks`, `#bottles`, and `#animals` open on those.
 - **The Apalachicola starts at a dam** (`apalachicola.html`) maps the whole Apalachicola-Chattahoochee-Flint basin, from Lake Lanier and Atlanta to Apalachicola Bay. Florida's biggest river starts at Jim Woodruff Dam on the Georgia line, where the Chattahoochee and the Flint meet, below the Corps of Engineers' dams and the farms and cities that draw on them. Water enters each river where its eight live USGS gauges say it's gained, pools behind the dams, and runs to the bay, where FWC's oyster beds are drawn. The state lines are dashed. A panel charts the flow into Florida since 1923; cards tell the Supreme Court case Florida lost in 2021 and the oyster harvest's closure and 2026 reopening.
 - **The St. Johns runs north, barely downhill** (`stjohns.html`) maps Florida's longest river from its headwater marshes north to the Atlantic at Mayport: 310 miles, falling less than 30 feet. Water enters where nine live USGS gauges say it's gained and runs north; below Lake George the tide pushes it back (drops turn the tide's color), and the two tidal gauges, Buffalo Bluff and Jacksonville, report the river running upstream when it does. The big springs that feed it boil, and a panel charts its fall mile by mile from NHD's smoothed elevations.
 - **The Santa Fe breathes groundwater** (`santa-fe.html`) animates river and spring flow from live USGS gauges. It shows the river vanishing at River Sink and returning at River Rise, dye traces from Gainesville's sinks, and an aquifer time slider that runs from before development to the present.
@@ -30,7 +31,7 @@ Animated maps of Florida's rivers, springs, and sinks, from the north Florida sp
 ## Layout
 
 ```
-index.html, rain.html, springs.html, parks.html, santa-fe.html, rainbow.html, indian-river.html,
+index.html, rain.html, springs.html, parks.html, ocean.html, santa-fe.html, rainbow.html, indian-river.html,
   lake-o.html, st-lucie.html, reefs.html, journal.html   page shells (Vite entry points)
 src/shared/     projection, pan/zoom viewport, streak renderer, lakes, flow-history chart, site nav, theme tokens, data types
 src/rain/       the rain map and its creek-network logic
@@ -38,13 +39,14 @@ src/santa-fe/   the Santa Fe map: flow model, aquifer grids, authored content
 src/rainbow/    the Rainbow River map: flow model, authored content
 src/st-lucie/   the St. Lucie map: canal and salinity model, authored content
 src/lake-o/     the Lake Okeechobee map: outlet model, authored content
+src/ocean/      the ocean page: currents, drifting bottles, tides, animal tracks, drawing
 src/springs/    the statewide springs map
 src/parks/      the state parks map: authored content, park names
 src/indian-river/, src/reefs/   the Indian River Lagoon and coral reef maps
 src/journal/    the spring journal: Supabase client, visit form, sightings map (Leaflet)
 supabase/       database migrations for the journal (tables, row-level security, photo bucket)
 public/data/    generated datasets the pages fetch at runtime
-config/         hand-maintained inputs: gauges.json, salinity.json, sinks.json, snorkel.json
+config/         hand-maintained inputs: gauges.json, salinity.json, sinks.json, snorkel.json, tides.json
 pipeline/       Python (uv) pipeline that regenerates public/data from the sources
 tests/          data-integrity checks on public/data
 ```
@@ -94,6 +96,10 @@ Then run `npm test` from the repo root to check the output before committing it.
 | `peace.json` | NHDPlus HR bulk file for HUC 0310; FGS potentiometric surfaces and swallets; FDEP mandatory phosphate mined units (2021); FDEP springs; Census cartographic state outlines; USGS daily discharge | NHD's main paths of the Peace (from the Bartow gauge to Charlotte Harbor) and six creeks, snapped to the packing grid; the Upper Floridan's fall from the pre-development surface to September 2022 and to May 2022, gridded at 0.01° with `aquifer.interpolate`, whole feet clipped at 0; FGS swallets within 1.5 km of the river (names and places only); mined land (geometry only); Charlotte Harbor, lakes, and wetlands. Water-year mean flow at Bartow (02294650) and Arcadia (02296750). |
 | `stjohns.json` | NHDPlus HR bulk file for HUC 0308 (flowlines, network attributes, areas, waterbodies); FDEP springs; Census cartographic state outlines | NHD's main path of the St. Johns from where its name begins (Lake Hell 'n' Blazes) to Mayport, snapped to the packing grid, with its length; its profile every 5 miles from NHDPlus's smoothed flowline elevations (approximate, flat across lakes, never allowed to rise); FDEP's first- and second-magnitude springs near it; the sea joined with the river's wide StreamRiver areas along its path (drawn as open water), lakes, and wetlands. |
 | `panthers.json` | FWC Florida panther telemetry and mortality; FDEP's copy of the USFWS panther focus areas; Census TIGER roads; NHDPlus HR bulk files for HUCs 0309 and 0310; Census cartographic state outlines; Esri generalized world countries | Collar fixes thinned to one a month per cat (the month's middle fix), rounded to 0.005° (~500 m), with the newest two years left off. Deaths since 1972: month, cause (grouped, and FWC's own), sex, age, county, and place rounded to 0.01° (~1 km); FWC's location notes are left out, since some name private landowners. Habitat zones (names and geometry), primary and secondary roads, the Caloosahatchee (the Lake Okeechobee map's paths), and the sea, lakes, and wetlands. Cuba, the Bahamas, and Mexico are added to the land, so the wide sea doesn't cover them. This year's deaths go in `snapshot.json` `panthers` at every deploy. |
+| `ocean/currents.json` | NOAA AOML near real time geostrophic currents and dynamic height (ERDDAP `miamicurrents`, `miamidynamicheight`) | One day of the 0.2° grids from Mexico to the Grand Banks, refreshed at every deploy; the height is asked for on the currents' day, since the currents run a few days later. A bottle rides them by the midpoint method in twentieths of a day. |
+| `ocean/tides.json` | NOAA CO-OPS tide predictions for the stations in `config/tides.json` | A year of highs and lows, refetched at a deploy once under 90 days are left. The page draws a cosine between each high and low. |
+| `ocean/animals.json` | Fisheries and Oceans Canada (white sharks); Smithsonian Environmental Research Center through the Ocean Tracking Network and OBIS (bull, blacktip, and spinner sharks, cownose rays); Georgia Aquarium and BOEM (mantas); USGS (manatees); OBIS-SEAMAP (rescued turtles); the Animal Telemetry Network (blue marlin) | Made by hand once, not by the pipeline: the best year of each tag as a position or so a day, with impossible jumps dropped and guessed stretches between listening posts bent around land. |
+| `ocean/coast.json` | Census cartographic boundaries; Natural Earth | Also made once by hand. Land from Mexico to Newfoundland, and Florida's open shore with the three tide stations each point blends. |
 | `snapshot.json` | USGS Water Data API, latest values and series metadata; NOAA Coral Reef Watch; FWC panther mortality | Fallback readings for when a visitor's browser can't reach USGS (or, for the Kissimmee's structures, the Corps' CWMS). Covers every map's gauges (`page` in `config/gauges.json`) and the estuary's salinity stations (`config/salinity.json`), surface and bottom sensors separately. |
 
 ## Spring journal
@@ -108,7 +114,7 @@ The journal runs on a free Supabase project. `config/supabase.json` holds its UR
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main` and every six hours. Each run fetches fresh gauge readings (and the manatee cams' current videos) into the deployed snapshot, and nothing is committed. GitHub pauses scheduled workflows in public repos after 60 days without commits. If the snapshot goes stale, re-enable the workflow from the Actions tab.
+`.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main` and every six hours. Each run fetches the ocean page's newest currents, and fresh gauge readings (and the manatee cams' current videos) into the deployed snapshot, and nothing is committed. GitHub pauses scheduled workflows in public repos after 60 days without commits. If the snapshot goes stale, re-enable the workflow from the Actions tab.
 
 Pages must be set to deploy from **GitHub Actions** (Settings → Pages → Source). The custom domain `waterways.paperhurts.dev` is set in the Pages settings. DNS is a CNAME record, `waterways` → `paperhurts.github.io`, at the domain's registrar. The old `paperhurts.github.io/waterways` address redirects to it. The repo carries the GitHub topic `paperhurts-dev`, which puts a card for it on the [paperhurts.dev](https://paperhurts.dev) homepage. The card copy lives in `projects.config.json` in `paperhurts/paperhurts.github.io`.
 
@@ -122,6 +128,8 @@ Pages must be set to deploy from **GitHub Actions** (Settings → Pages → Sour
 - Phosphate mined land: FDEP Mandatory Phosphate Mined Units
 - Kissimmee River structures (S-65E, S-68): SFWMD readings through the US Army Corps of Engineers' [CWMS Data API](https://cwms-data.usace.army.mil/cwms-data/); C-38's backfilled stretches: © OpenStreetMap contributors (ODbL)
 - State parks: FDEP Division of Recreation and Parks, park boundaries and natural communities (FNAI's classification)
+- Ocean currents and sea height: NOAA AOML; tides: NOAA CO-OPS predictions
+- Tagged animals: white sharks, W. Joyce and H. Bowlby, [Fisheries and Oceans Canada](https://open.canada.ca/data/en/dataset/d6944567-65f1-429d-8055-1102354967aa) (contains information licensed under the Open Government Licence – Canada); bull, blacktip, and spinner sharks and cownose rays, M. Ogburn and R. Aguilar, Smithsonian Environmental Research Center, through the Ocean Tracking Network and OBIS (CC BY 4.0); mantas, Georgia Aquarium and BOEM (CC BY 4.0); manatees, Slone, Butler, and Reid, USGS; rescued turtles, N. Robinson, [OBIS-SEAMAP](https://doi.org/10.82144/4517674b) (**CC BY-NC 4.0: noncommercial use only**); blue marlin, Block Lab, Stanford, through the Animal Telemetry Network
 - Reef habitat: FWC FWRI Unified Florida Reef Map; heat stress: NOAA Coral Reef Watch
 - Snorkel spot locations: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), found with Nominatim
 - Manatee cams: [Save the Manatee Club](https://savethemanatee.org/manatees/webcams/), on YouTube; river cams: Citrus County's [Discover Crystal River](https://www.discovercrystalriverfl.com/live-river-cam/)
@@ -131,6 +139,7 @@ Pages must be set to deploy from **GitHub Actions** (Settings → Pages → Sour
 - Dye traces: Karst Environmental Services, Mill Creek and Lee Sinks Dye Trace (2005), for Alachua County EPD
 
 ## Known limits
+- The ocean page's currents come from the sea's height, so they leave out wind and tide and stop short of the coast. A bottle near shore borrows the nearest current, and one left for a while moves by the newest day's currents, not each day's own. White shark positions come from light levels and can be off by 100 miles.
 - Individual springs are mostly ungauged. Spring dots split each reach's measured gain evenly.
 - Some historic flows are scaled from the Fort White gauge and marked "est.".
 - Aquifer maps come from different agencies and methods at 10-ft contour intervals. Compare shapes between years, not single feet. The grid is less certain near its edges, which the map fades out.

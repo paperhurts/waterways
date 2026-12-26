@@ -658,3 +658,87 @@ export interface AquiferFile {
   /** The latest published surface, drawn under live gauge readings. */
   now: { grid: string; mean: number };
 }
+
+// ---------- ocean/*.json (the ocean page) ----------
+
+/** ocean/currents.json: one day's currents and sea height on a regular grid, from satellites. */
+export interface CurrentsFile {
+  /** ISO 8601 day the grid is for. */
+  time: string;
+  /** The southwest corner's cell center, and the step between cells, in degrees. */
+  lat0: number;
+  lon0: number;
+  step: number;
+  rows: number;
+  cols: number;
+  /** Base64 little-endian int16, row 0 south: m/s eastward (u) and northward (v), and meters above the geoid (h), all in thousandths; -32768 is no data. */
+  u: string;
+  v: string;
+  h: string;
+  source: string;
+}
+
+export interface TideStation {
+  /** NOAA CO-OPS station id. */
+  id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  /** 1 for a station behind an inlet, up a river or lagoon. */
+  riv?: number;
+  /** Each high and low: minutes since the one before (the first: since the file's `from`). */
+  t: number[];
+  /** Their heights, in hundredths of a foot above mean lower low water. */
+  h: number[];
+}
+
+/** ocean/tides.json. */
+export interface TidesFile {
+  from: string;
+  to: string;
+  units: string;
+  stations: TideStation[];
+  source: string;
+}
+
+/** ocean/coast.json. */
+export interface CoastFile {
+  /** Land rings, delta-packed degrees × 1e4: the first point, then steps. */
+  land: number[][];
+  /** Florida's open shore, 8 numbers a point: lon, lat, then three [station index in tides.json, percent] pairs blending its tide. */
+  coast: number[][];
+}
+
+export const ANIMAL_KINDS = ["white", "bull", "blacktip", "spinner", "manatee", "manta", "cownose", "green", "kemps", "loggerhead", "marlin"] as const;
+export type AnimalKind = (typeof ANIMAL_KINDS)[number];
+
+export interface AnimalTrack {
+  kind: AnimalKind;
+  /** The scientists' own tag id. */
+  id: string;
+  /** The scientists' own nickname for it. */
+  nick?: string;
+  /** How it was located: floating GPS tag, satellite tag, light-level estimate, or listening posts. */
+  how: "gps" | "sat" | "light" | "ping";
+  /** Whose data it is; content.ts credits each. */
+  src: "dfo" | "usgs" | "bull" | "blacktip" | "spinner" | "manta" | "cownose" | "rehab" | "atn";
+  /** The track's first day (ISO), and its length in days: at most a year. */
+  start: string;
+  days: number;
+  /** Days with a real position, the longest gap between them, and the path's length. */
+  fixes: number;
+  gap: number;
+  miles: number;
+  /** Bounding box. */
+  n: number;
+  s: number;
+  w: number;
+  e: number;
+  /** Four numbers a point: day of the track, lon, lat, and 1 for a real position or 0 for a guessed one. */
+  path: number[];
+}
+
+/** ocean/animals.json. */
+export interface AnimalsFile {
+  animals: AnimalTrack[];
+}

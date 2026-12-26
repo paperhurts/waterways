@@ -48,6 +48,20 @@ jobs:
             git checkout -- ../public/data/snapshot.json
           fi
 
+      - name: Refresh ocean currents and tides
+        working-directory: pipeline
+        # NOAA's currents come out daily; the tides are a year at a time and only refetched
+        # when the file is running out. Either failing keeps the checked-in file.
+        run: |
+          for d in currents tides; do
+            if uv run waterways $d && (cd .. && npx vitest run tests/ocean.test.ts); then
+              echo "$d refreshed"
+            else
+              echo "::warning::Couldn't refresh the ocean $d; deploying the checked-in file."
+              git checkout -- ../public/data/ocean/$d.json
+            fi
+          done
+
       - name: Keep the journal database awake
         # Free Supabase projects pause after a week without activity. This calls a
         # no-op function with the public key; a failure shouldn't block a deploy.

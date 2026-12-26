@@ -28,6 +28,7 @@ export default defineConfig({
       input: {
         index: resolve(import.meta.dirname, "index.html"),
         rain: resolve(import.meta.dirname, "rain.html"),
+        ocean: resolve(import.meta.dirname, "ocean.html"),
         apalachicola: resolve(import.meta.dirname, "apalachicola.html"),
         stjohns: resolve(import.meta.dirname, "stjohns.html"),
         santaFe: resolve(import.meta.dirname, "santa-fe.html"),

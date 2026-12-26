@@ -11,11 +11,12 @@ export interface SitePage {
   title: string;
 }
 
-/** The maps: the three statewide ones, then the stories north to south. The homepage lists them in this order too. */
+/** The maps: the four statewide ones, then the stories north to south. The homepage lists them in this order too. */
 export const SITE_MAPS: SitePage[] = [
   { href: "rain.html", name: "Rain", title: "Where does the rain go?" },
   { href: "springs.html", name: "Springs", title: "Every spring, and places to snorkel" },
   { href: "parks.html", name: "State Parks", title: "Florida's state parks keep its water" },
+  { href: "ocean.html", name: "Ocean", title: "Florida breathes salt water" },
   { href: "apalachicola.html", name: "Apalachicola", title: "The Apalachicola starts at a dam" },
   { href: "stjohns.html", name: "St. Johns", title: "The St. Johns runs north, barely downhill" },
   { href: "santa-fe.html", name: "Santa Fe", title: "The Santa Fe breathes groundwater" },
