@@ -863,7 +863,7 @@ async function main() {
     following = false;
     if (tab === "tides") resetTime();
     // So a bookmark, or the page added to a home screen, opens here.
-    history.replaceState(null, "", tab === "tides" ? location.pathname : `#${tab}`);
+    history.replaceState(null, "", `#${tab}`);
     render();
     home();
     redraw();
