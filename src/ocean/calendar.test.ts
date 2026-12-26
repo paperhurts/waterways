@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AnimalTrack, TidesFile } from "../shared/types";
-import { dateOf, dayName, dayOfYear, decodeAnimal, isShark, whereIs } from "./animals";
+import { dateOf, dayName, dayOfYear, decodeAnimal, isShark, tagEnds, whereIs } from "./animals";
 import { contours } from "./contours";
 import { decodeTides, height, nextTurn } from "./tides";
 
@@ -28,6 +28,16 @@ describe("animals on the calendar", () => {
     expect(whereIs(a, dayOfYear(11, 30))!.sure).toBe(true);
     expect(whereIs(a, dayOfYear(0, 5))!.sure).toBe(false);
     expect(a.guessed).toEqual([false, false, false, true, true]);
+  });
+
+  it("says how long nobody heard from it", () => {
+    expect(whereIs(a, dayOfYear(0, 5))!.quiet).toBe(10);
+    expect(whereIs(a, dayOfYear(11, 28))!.quiet).toBe(2);
+  });
+
+  it("calls animals by the end of their tag numbers, longer where two match", () => {
+    const ends = tagEnds([{ kind: "white", id: "09A0465" }, { kind: "white", id: "17P1065" }, { kind: "white", id: "87664" }, { kind: "bull", id: "1264" }, { kind: "marlin", id: "551500300" }]);
+    expect([...ends.values()]).toEqual(["465", "065", "64", "64", "15"]);
   });
 
   it("counts miles up to the file's total", () => {

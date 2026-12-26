@@ -8,12 +8,12 @@ import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import apalachicola, aquifer, crw, currents, cwms, irl, kissimmee, lakeo, manatees, ocklawaha, panthers, parks, peace, stjohns, rain, rainbow, reefs, rivers, springs, statewide, stlucie, tides, usgs
+from . import apalachicola, aquifer, crw, currents, cwms, irl, kissimmee, lakeo, manatees, ocklawaha, panthers, parks, peace, stjohns, rain, rainbow, reefs, rivers, sharks, springs, statewide, stlucie, tides, usgs
 from . import config as C
 from .config import OUT
 from .fetch import log
 
-DATASETS = ["springs", "rain", "rivers", "lakes", "aquifer", "rainbow", "st-lucie", "lake-o", "indian-river", "reefs", "kissimmee", "ocklawaha", "apalachicola", "peace", "stjohns", "panthers", "statewide", "parks", "currents", "tides", "snapshot"]
+DATASETS = ["springs", "rain", "rivers", "lakes", "aquifer", "rainbow", "st-lucie", "lake-o", "indian-river", "reefs", "kissimmee", "ocklawaha", "apalachicola", "peace", "stjohns", "panthers", "statewide", "parks", "currents", "tides", "sharks", "snapshot"]
 
 
 def write(out: Path, name: str, data: dict, quiet: bool = False) -> None:
@@ -79,6 +79,8 @@ def run(dataset: str, out: Path, refresh: bool) -> None:
             write(out / "ocean", "tides.json", tides.build(refresh))
         else:
             log("tides: the year on file still has months to run")
+    elif dataset == "sharks":
+        write(out / "ocean", "animals.json", sharks.build(out / "ocean", refresh))
     elif dataset == "snapshot":
         # Always fresh: this is the point of the snapshot.
         snap = usgs.latest()

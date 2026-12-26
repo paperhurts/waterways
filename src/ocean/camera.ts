@@ -89,6 +89,10 @@ export class Camera {
     const { l, t, r, b } = this.safe;
     return { x: worldX(lon), y: worldY(lat), k: Math.max(this.view.k, this.k0 * zoom), ox: (l + r) / 2, oy: (t + b) / 2 };
   }
+  /** Out far enough to see all of an area, or as much as fits. */
+  goWide(area: Extent, instant = false): void {
+    this.go(this.fitting(area), instant);
+  }
   goHome(instant = false): void {
     this.go(this.fitting(this.home), instant);
   }

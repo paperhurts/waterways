@@ -3,7 +3,7 @@ import "../shared/nav";
 import { escapeHtml, loadData } from "../shared/data";
 import { fontsReady, prefersReducedMotion } from "../shared/theme";
 import type { AnimalsFile, CoastFile, CurrentsFile, TidesFile } from "../shared/types";
-import { type Animal, type Whereabouts, dateOf, dayName, dayOfYear, decodeAnimal, isShark, MONTHS, whereIs } from "./animals";
+import { type Animal, type Whereabouts, dateOf, dayName, dayOfYear, decodeAnimal, isShark, MONTHS, tagEnds, whereIs } from "./animals";
 import { type Bottle, BOTTLES_MAX, catchUp, loadBottles, newBottle, NOTE_MAX, position, saveBottles } from "./bottles";
 import { type Box, Camera, type Extent, worldX, worldY } from "./camera";
 import { howWeKnowHtml, LIVE_HTML, TAG_TEXT } from "./content";
@@ -151,20 +151,31 @@ async function main() {
   /** What went wrong with the last try to drop one. */
   let trouble = "";
 
+  /** Off Florida, or just past its borders. */
+  const offFlorida = (p: { lon: number; lat: number }) => p.lat < 31.5 && p.lat > 23 && p.lon > -88.5 && p.lon < -78;
+  const cameToFlorida = (a: Animal) => a.lon.some((lon, i) => offFlorida({ lon, lat: a.lat[i] }));
+  const offMap = (p: { lon: number; lat: number }) => p.lon > field.lonE || p.lat > field.latE;
+  /** Where to look for an animal: at it, or where its path crossed the map's edge if it's past that. */
+  const lookAt = (a: Animal, w: Whereabouts): LonLat => {
+    let at: Whereabouts | null = w;
+    for (let back = 0.5; at && offMap(at) && back < w.into; back += 0.5) at = whereIs(a, doy - back);
+    return at ? [at.lon, at.lat] : [w.lon, w.lat];
+  };
   const isAnimalTab = () => tab === "sharks" || tab === "animals";
   const crowd = () => (tab === "sharks" ? animals.filter(isShark) : animals);
-  /** Soonest to see first: tracked today, then not lately heard from, then not today; and a mix of kinds. */
+  const ends = tagEnds(animals);
+  /** Soonest to see first: tracked today, then not lately heard from, then not today; a mix of kinds, and the ones that came to Florida ahead of the ones that didn't. */
   {
     const seen = new Map<string, number>();
     const rank = new Map(
       animals
         .map((a) => [a, whereIs(a, doy)] as const)
         .map(([a, w]) => [a, w ? (w.sure ? 0 : 1) : 9] as const)
-        .sort((p, q) => p[1] - q[1])
+        .sort((p, q) => p[1] - q[1] || Number(cameToFlorida(q[0])) - Number(cameToFlorida(p[0])))
         .map(([a, r]) => {
           const nth = (seen.get(a.kind) ?? 0) + 1;
           seen.set(a.kind, nth);
-          return [a, r * 100 + nth - (a.kind === "white" ? 50 : 0)];
+          return [a, r * 1000 + nth * 10 - (a.kind === "white" ? 5 : 0)];
         }),
     );
     animals.sort((a, b) => rank.get(a)! - rank.get(b)!);
@@ -654,7 +665,7 @@ async function main() {
       body.innerHTML =
         '<h2 id="who"></h2><p id="whereNow" aria-live="polite"></p>' +
         timeControls("Today", 0, 364, "Day of the year") +
-        `<div class="crew" id="crew"></div><div id="about1"></div><p class="row"><button class="big" id="live" type="button">${tab === "sharks" ? "Track live sharks" : "Watch live ones"}</button><button class="plain" id="all" type="button">See everyone</button></p>`;
+        `<div class="crew many" id="crew"></div><div id="about1"></div><p class="row"><button class="big" id="live" type="button">${tab === "sharks" ? "Track live sharks" : "Watch live ones"}</button><button class="plain" id="all" type="button"></button></p>`;
       drawCrew();
     }
     update(true);
@@ -709,9 +720,8 @@ async function main() {
 
   const shortName = (a: Animal): string => {
     if (names[a.id] || a.nick) return names[a.id] || a.nick!;
-    const kind = a.kind === "green" ? "Green turtle" : LOOKS[a.kind].name.replace(" turtle", "").replace("Great white shark", "Great white");
-    const digits = a.id.replace(/\D/g, "");
-    return `${kind} ${(a.kind === "marlin" ? digits.slice(0, 4) : digits).slice(-2)}`;
+    const kind = a.kind === "green" ? "Green turtle" : LOOKS[a.kind].name.replace(" turtle", "").replace(/^(Great white|Blacktip|Spinner) shark/, "$1");
+    return `${kind} ${ends.get(a.id)}`;
   };
   function drawCrew() {
     const crew = $("crew");
@@ -781,12 +791,14 @@ async function main() {
     slider.value = String(Math.floor(doy));
     slider.setAttribute("aria-valuetext", dayName(doy));
     $("now").style.visibility = isToday ? "hidden" : "";
-    $("all").hidden = !picked;
+    $("all").textContent = picked ? "See everyone" : "Zoom out to all of them";
     const sharks = tab === "sharks";
     if (!picked) {
-      const out = crowd().filter((a) => whereIs(a, doy)).length;
+      const here = crowd().flatMap((a) => whereIs(a, doy) ?? []);
+      const out = here.length;
+      const near = here.filter(offFlorida).length;
       $("who").textContent = `${out} real ${sharks ? `shark${out === 1 ? "" : "s"}` : "animals"}, on ${dayName(doy)}`;
-      $("whereNow").textContent = `Scientists tagged every one of these${sharks ? " sharks" : ""}. Each was about here on this day, in the year it wore its tag. Faded ones are more of a guess. Tap one to follow it.`;
+      $("whereNow").innerHTML = `Scientists tagged every one of these${sharks ? " sharks" : ""}. Each was about here on this day, in the year it wore its tag. <b>${near === out ? "All of them are" : near === 1 ? "One is" : `${near || "None"} are`} near Florida.</b> Faded ones are more of a guess. Tap one to follow it.`;
       if (full) $("about1").innerHTML = "";
     } else {
       const a = picked;
@@ -795,7 +807,7 @@ async function main() {
       const name = names[a.id] || a.nick;
       $("who").textContent = name ? `${name} the ${look.name.toLowerCase().replace("kemp", "Kemp")}` : `${look.name} ${a.id}`;
       $("whereNow").innerHTML = w
-        ? `On <b>${dateOf(a, w.into)}</b>, ${w.sure ? (a.how === "light" ? "it was somewhere" : "it was") : "nobody had heard from it lately. It was probably"} ${nearestPlace([w.lon, w.lat])}. It had swum <b>${roughly(w.miles)}</b> since day one.`
+        ? `On <b>${dateOf(a, w.into)}</b>, ${w.sure ? (a.how === "light" ? "it was somewhere" : "it was") : w.quiet > 30 ? `nobody had heard from it in weeks. Our guess is` : "nobody had heard from it lately. It was probably"} ${nearestPlace([w.lon, w.lat])}${offMap(w) ? ", <b>past the edge of our map</b>" : ""}. It had swum <b>${roughly(w.miles)}</b> since day one.`
         : `Its tag wasn’t working in ${dayName(doy).split(" ")[0]}. Slide to another month to find it.`;
       if (full) {
         $("about1").innerHTML =
@@ -812,6 +824,8 @@ async function main() {
   }
 
   function update(full = false) {
+    // The map can get its size before the panel is first drawn.
+    if (!$("body").querySelector("#slider, #toss, #write")) return;
     const play = document.getElementById("play");
     if (play) {
       play.innerHTML = playing ? STOP : PLAY;
@@ -872,6 +886,16 @@ async function main() {
     cam.goHome(!motion);
     redraw();
   }
+  /** Every animal of the tab that's out today, however far it went. */
+  function seeAll() {
+    const at = crowd().flatMap((a) => whereIs(a, doy) ?? []);
+    if (!at.length) return;
+    const lon = at.map((w) => w.lon);
+    const lat = at.map((w) => w.lat);
+    const [w, s, e, n] = [field.lon0, field.lat0, field.lonE, field.latE];
+    cam.goWide([Math.max(w, Math.min(HOME[0], ...lon)), Math.max(s, Math.min(HOME[1], ...lat)), Math.min(e, Math.max(HOME[2], ...lon)), Math.min(n, Math.max(HOME[3], ...lat))], !motion);
+    redraw();
+  }
   function setBeach(s: Station, flyThere: boolean) {
     beach = s;
     remember("ocean-beach", s.id);
@@ -897,9 +921,13 @@ async function main() {
       w = whereIs(a, doy);
     }
     update(true);
-    $("crew").children[crowd().indexOf(a)]?.scrollIntoView({ block: "nearest", inline: "center", behavior: motion ? "smooth" : "auto" });
+    const crew = $("crew");
+    const chip = crew.children[crowd().indexOf(a)] as HTMLElement | undefined;
+    // A phone's list scrolls sideways; a wide screen's is below the card, so go up to that.
+    if (chip) crew.scrollTo({ left: chip.offsetLeft - crew.offsetLeft - (crew.clientWidth - chip.offsetWidth) / 2, behavior: motion ? "smooth" : "auto" });
+    $("body").scrollTo({ top: 0, behavior: motion ? "smooth" : "auto" });
     measure();
-    if (w) cam.go(cam.over([w.lon, w.lat], 1.7), !motion);
+    if (w) cam.go(cam.over(lookAt(a, w), 1.7), !motion);
     redraw();
   }
   const saveAll = () => {
@@ -1005,7 +1033,7 @@ async function main() {
       changed = true;
       const w = following && picked && !cam.flying ? whereIs(picked, doy) : null;
       if (w) {
-        cam.drift([w.lon, w.lat], real * 2.6);
+        cam.drift(lookAt(picked!, w), real * 2.6);
         dirty.sea = dirty.land = dirty.names = true;
       }
     }
@@ -1087,7 +1115,7 @@ async function main() {
         wake();
       },
       live: () => openDialog(tab === "sharks" ? "Track live sharks" : "Watch live ones", LIVE_HTML),
-      all: () => pick(null),
+      all: () => (picked ? pick(null) : seeAll()),
       toss: () => drop(anywhere()),
       write: () => openBottle(null),
       ahead: () => {
@@ -1124,7 +1152,7 @@ async function main() {
       doy = Number(el.value) + 0.5;
       const w = picked && following ? whereIs(picked, doy) : null;
       if (w) {
-        cam.drift([w.lon, w.lat], 1);
+        cam.drift(lookAt(picked!, w), 1);
         redraw();
       }
     }
