@@ -24,6 +24,10 @@ describe("reachGains", () => {
   it("treats missing gauges as zero", () => {
     expect(reachGains({ ...flows, Fn: null }).fan).toBe(0);
   });
+
+  it("adds nothing at Fanning while the Suwannee runs back into it", () => {
+    expect(reachGains({ ...flows, Fn: -25.2 }).fan).toBe(0);
+  });
 });
 
 describe("reachInfo", () => {

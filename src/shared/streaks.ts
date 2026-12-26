@@ -77,8 +77,9 @@ export function fadeLayer(c: CanvasRenderingContext2D, w: number, h: number, amo
   c.globalCompositeOperation = "source-over";
 }
 
-/** Spring boils: a steady core with rings welling outward, staggered per spring. */
-export function drawBoil(c: CanvasRenderingContext2D, x: number, y: number, size: number, phase: number, now: number, color: string): void {
+/** Spring boils: a steady core with rings welling outward, staggered per spring. With `inward`, the rings close on
+ *  the core instead: a river flowing back into the spring. */
+export function drawBoil(c: CanvasRenderingContext2D, x: number, y: number, size: number, phase: number, now: number, color: string, inward = false): void {
   const period = 2.6;
   c.fillStyle = color;
   c.strokeStyle = color;
@@ -89,9 +90,9 @@ export function drawBoil(c: CanvasRenderingContext2D, x: number, y: number, size
   c.lineWidth = 1;
   for (const offset of [0, 0.5]) {
     const k = (((now / period + phase + offset) % 1) + 1) % 1;
-    c.globalAlpha = (1 - k) * 0.55;
+    c.globalAlpha = (inward ? Math.sin(Math.PI * k) : 1 - k) * 0.55;
     c.beginPath();
-    c.arc(x, y, size * (0.6 + k * 1.6), 0, 7);
+    c.arc(x, y, size * (0.6 + (inward ? 1 - k : k) * 1.6), 0, 7);
     c.stroke();
   }
   c.globalAlpha = 1;

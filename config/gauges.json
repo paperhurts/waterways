@@ -9,7 +9,7 @@
   {"id": "02320500", "short": "Suwannee @ Branford", "key": "B", "page": "santa-fe", "river": "Suwannee River", "lon": -82.9276278, "lat": 29.955785},
   {"id": "02323000", "short": "Suwannee nr Bell", "key": "Bl", "page": "santa-fe", "river": "Suwannee River", "lon": -82.924293, "lat": 29.79134359},
   {"id": "02323500", "short": "Suwannee nr Wilcox", "key": "Wx", "page": "santa-fe", "river": "Suwannee River", "lon": -82.9365131, "lat": 29.58968017},
-  {"id": "02323502", "short": "Fanning Springs", "key": "Fn", "page": "santa-fe", "spring": true, "lon": -82.9331797, "lat": 29.5891247},
+  {"id": "02323502", "short": "Fanning Springs", "key": "Fn", "page": "santa-fe", "signed": true, "spring": true, "lon": -82.9331797, "lat": 29.5891247},
   {"id": "02313000", "short": "Holder", "name": "Withlacoochee River near Holder", "key": "WH", "page": "rainbow", "river": "Withlacoochee River", "lon": -82.3495406, "lat": 28.9888676},
   {"id": "02313098", "short": "Upper Rainbow", "name": "Rainbow River near Dunnellon", "key": "RbN", "page": "rainbow", "river": "Rainbow River", "lon": -82.426611, "lat": 29.071306},
   {"id": "02313100", "short": "Rainbow mouth", "name": "Rainbow River at Dunnellon", "key": "Rb", "page": "rainbow", "river": "Rainbow River", "lon": -82.447778, "lat": 29.049167},

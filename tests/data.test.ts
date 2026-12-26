@@ -854,8 +854,8 @@ describe("gauges and snapshot", () => {
     expect(gauges.filter((g) => g.page === "indian-river").map((g) => g.key).sort()).toEqual([...IRL_KEYS].sort());
     expect(gauges.filter((g) => g.page === "rainbow").map((g) => g.key).sort()).toEqual([...RAINBOW_KEYS].sort());
     expect(gauges.filter((g) => g.page === "st-lucie").map((g) => g.key).sort()).toEqual([...STLUCIE_KEYS].sort());
-    // Only the canals' structures, Haulover Canal (the wind and tide push it either way), and the tidal St. Johns run backward.
-    expect(gauges.filter((g) => g.signed).map((g) => g.key).sort()).toEqual([...STLUCIE_KEYS, ...LAKEO_KEYS.filter((k) => k !== "FEC"), "HAUL", "SJBUF", "SJJAX"].sort());
+    // Only the canals' structures, Haulover Canal (the wind and tide push it either way), the tidal St. Johns, and Fanning Springs (a high Suwannee runs back into it) run backward.
+    expect(gauges.filter((g) => g.signed).map((g) => g.key).sort()).toEqual([...STLUCIE_KEYS, ...LAKEO_KEYS.filter((k) => k !== "FEC"), "HAUL", "SJBUF", "SJJAX", "Fn"].sort());
     expect(new Set(gauges.map((g) => g.id)).size).toBe(gauges.length);
     // USGS gauges go by site number; the Corps' CWMS ones by structure, with a flow series.
     for (const g of gauges) {
